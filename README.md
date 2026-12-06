@@ -34,7 +34,7 @@ A link can preload tones. `start=true` used to begin playback immediately. Brows
 https://wayve.jordanluyke.com/?entries=[{"frequency":528},{"frequency":531}]&start=true
 ```
 
-`frequency` is enough. These fields are also accepted: `oscillationType` (`sine`, `square`, `triangle`, `sawtooth`), `delayAmount`, `delayUnit` (`ms`, `s`, `m`, `h`), `durationAmount`, `durationUnit`, `volume` (`0`–`100`), and `pan` (`-1`–`1`). Leave duration empty to hold a tone until pause. Copy link writes the current tones back into a URL.
+`frequency` is enough, and it has to be above 0 Hz and at most 24000 Hz. These fields are also accepted: `oscillationType` (`sine`, `square`, `triangle`, `sawtooth`), `delayAmount`, `delayUnit` (`ms`, `s`, `m`, `h`), `durationAmount`, `durationUnit`, `volume` (`0`–`100`), and `pan` (`-1`–`1`). Leave duration empty, or set it to 0, to hold a tone until pause. A broken `entries` value shows an error, and tones that cannot be read are skipped. Copy link writes the current tones back into a URL.
 
 ## Playback
 

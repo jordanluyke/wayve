@@ -1,0 +1,30 @@
+$font-color: var(--text);
+$background-color: var(--bg);
+$surface-color: var(--surface);
+$surface-raised: var(--surface-raised);
+$primary-color: var(--accent);
+$secondary-color: var(--text-muted);
+$error-color: var(--danger);
+$success-color: var(--ready);
+$border-color: var(--border);
+$text-muted: var(--text-muted);
+$text-dark: var(--text);
+$text-light: var(--text-muted);
+$white: #fff;
+
+$container-width: 1100px;
+$screen-xl-min: 1200px;
+$screen-lg-max: $screen-xl-min - 1;
+$screen-lg-min: 992px;
+$screen-md-max: $screen-lg-min - 1;
+$screen-md-min: 768px;
+$screen-sm-max: $screen-md-min - 1;
+$screen-sm-min: 576px;
+$screen-xs-max: $screen-sm-min - 1;
+
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-semibold: 500;
+$font-weight-bold: 700;
+
+$border-radius: var(--radius);

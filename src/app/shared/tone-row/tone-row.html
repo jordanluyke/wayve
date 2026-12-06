@@ -1,0 +1,174 @@
+<div class="tone-row tone-grid" [class.temp]="entry().temp">
+  <div class="remove">
+    @if (!entry().temp && !disabled()) {
+      <button type="button" class="icon danger" aria-label="Remove tone" (click)="remove.emit()">
+        <i class="fas fa-minus" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+
+  <div class="field">
+    <label class="label" [attr.for]="id('frequency')">Frequency</label>
+    <div class="control">
+      <input
+        class="form-control"
+        [id]="id('frequency')"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        [placeholder]="entry().temp ? 'Add Hz' : 'Hz'"
+        [value]="entry().frequency"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="frequencyInvalid()"
+        [attr.aria-describedby]="frequencyInvalid() ? id('frequency-error') : null"
+        [class.invalid]="frequencyInvalid()"
+        (input)="onFrequency($event)"
+      />
+      <select #waveform aria-label="Waveform" [disabled]="disabled()" (change)="onType($event)">
+        @for (type of oscillatorTypes; track type) {
+          <option [value]="type" [selected]="entry().oscillationType === type">{{ type }}</option>
+        }
+      </select>
+    </div>
+    @if (frequencyInvalid()) {
+      <p class="field-error" [id]="id('frequency-error')">
+        Enter a frequency from just above 0 to 24000 Hz.
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="label" [attr.for]="id('delay')">Delay</label>
+    <div class="control">
+      <input
+        class="form-control"
+        [id]="id('delay')"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="0"
+        [value]="entry().delayAmount"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="delayInvalid()"
+        [attr.aria-describedby]="delayInvalid() ? id('delay-error') : null"
+        [class.invalid]="delayInvalid()"
+        (input)="onDelay($event)"
+      />
+      <select
+        #delayUnit
+        aria-label="Delay unit"
+        [disabled]="disabled()"
+        (change)="onDelayUnit($event)"
+      >
+        @for (unit of timeUnits; track unit.id) {
+          <option [value]="unit.id" [selected]="entry().delayUnit === unit.id">
+            {{ unit.label }}
+          </option>
+        }
+      </select>
+    </div>
+    @if (delayInvalid()) {
+      <p class="field-error" [id]="id('delay-error')">Delay must be zero or more.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="label" [attr.for]="id('duration')">Duration</label>
+    <div class="control">
+      <input
+        class="form-control"
+        [id]="id('duration')"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="0"
+        [value]="entry().durationAmount"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="durationInvalid()"
+        [attr.aria-describedby]="durationInvalid() ? id('duration-error') : null"
+        [class.invalid]="durationInvalid()"
+        (input)="onDuration($event)"
+      />
+      <select
+        #durationUnit
+        aria-label="Duration unit"
+        [disabled]="disabled()"
+        (change)="onDurationUnit($event)"
+      >
+        @for (unit of timeUnits; track unit.id) {
+          <option [value]="unit.id" [selected]="entry().durationUnit === unit.id">
+            {{ unit.label }}
+          </option>
+        }
+      </select>
+    </div>
+    @if (durationInvalid()) {
+      <p class="field-error" [id]="id('duration-error')">
+        Duration must be zero or more. Leave it empty to hold the tone.
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="label" [attr.for]="id('volume')">Volume</label>
+    <div class="control">
+      <input
+        class="form-control"
+        [id]="id('volume')"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="100"
+        [value]="entry().volume"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="volumeInvalid()"
+        [attr.aria-describedby]="volumeInvalid() ? id('volume-error') : null"
+        [class.invalid]="volumeInvalid()"
+        (input)="onVolume($event)"
+        (blur)="onVolumeBlur($event)"
+      />
+      <span class="addon" aria-hidden="true">%</span>
+    </div>
+    @if (volumeInvalid()) {
+      <p class="field-error" [id]="id('volume-error')">Volume must be from 0 to 100.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="label" [attr.for]="id('pan')">Pan</label>
+    <div class="pan">
+      <div class="range">
+        <span aria-hidden="true">L</span>
+        <span aria-hidden="true">R</span>
+        <input
+          [id]="id('pan')"
+          type="range"
+          min="-1"
+          max="1"
+          step="0.01"
+          aria-label="Pan"
+          [value]="entry().pan"
+          [disabled]="disabled()"
+          (input)="onPan($event)"
+        />
+      </div>
+      <input
+        class="form-control pan-value"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Pan value"
+        [value]="entry().pan"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="panInvalid()"
+        [attr.aria-describedby]="panInvalid() ? id('pan-error') : null"
+        [class.invalid]="panInvalid()"
+        (input)="onPan($event)"
+        (blur)="onPanBlur($event)"
+      />
+    </div>
+    @if (panInvalid()) {
+      <p class="field-error" [id]="id('pan-error')">Pan must be from -1 (left) to 1 (right).</p>
+    }
+  </div>
+</div>

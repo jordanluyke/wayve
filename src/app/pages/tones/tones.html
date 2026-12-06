@@ -1,0 +1,78 @@
+<section class="tones" aria-label="Tones">
+  <p class="lede">Schedule tones, then play them together.</p>
+
+  @if (!session.audioSupported()) {
+    <p class="banner alert" role="alert">
+      This browser can't play audio. Wayve needs the Web Audio API.
+    </p>
+  } @else if (session.linkError()) {
+    <p class="banner alert" role="alert">{{ session.linkError() }}</p>
+  } @else if (session.gestureHint() && session.canPlay()) {
+    <p class="banner" role="status">
+      Browsers only start audio after you interact with the page. Press play.
+    </p>
+  }
+
+  <div class="transport">
+    @if (!session.playing()) {
+      <button
+        type="button"
+        class="btn btn-ready play"
+        aria-label="Play"
+        [disabled]="!session.canPlay() || !session.audioSupported()"
+        (click)="play()"
+      >
+        <i class="fas fa-play" aria-hidden="true"></i>
+      </button>
+    } @else {
+      <button type="button" class="btn btn-ready play" aria-label="Pause" (click)="stop()">
+        <i class="fas fa-pause" aria-hidden="true"></i>
+      </button>
+    }
+    <p class="time">
+      <span class="sr-only">Elapsed</span>
+      {{ formatElapsed(session.elapsedMs()) }}
+    </p>
+    <button
+      type="button"
+      class="btn btn-ghost copy"
+      [disabled]="!session.canPlay()"
+      (click)="copyLink()"
+    >
+      <i class="fas fa-link" aria-hidden="true"></i>
+      {{ note() || 'Copy link' }}
+    </button>
+    @if (shareUrl()) {
+      <label class="share">
+        <span class="sr-only">Share link</span>
+        <input
+          #shareInput
+          class="form-control"
+          readonly
+          [value]="shareUrl()"
+          (focus)="selectShare($event)"
+        />
+      </label>
+    }
+  </div>
+
+  <div class="head tone-grid" aria-hidden="true">
+    <span></span>
+    <span>Frequency</span>
+    <span>Delay</span>
+    <span>Duration</span>
+    <span>Volume</span>
+    <span>Pan</span>
+  </div>
+
+  <div class="rows">
+    @for (entry of session.entries(); track entry.id) {
+      <app-tone-row
+        [entry]="entry"
+        [disabled]="session.playing()"
+        (patch)="session.update(entry.id, $event)"
+        (remove)="session.remove(entry.id)"
+      />
+    }
+  </div>
+</section>

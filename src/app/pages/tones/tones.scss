@@ -1,0 +1,72 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.lede {
+  margin-bottom: var(--space-5);
+  color: $text-muted;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.play {
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0;
+  border-radius: var(--radius);
+  font-size: 1.25rem;
+
+  .fa-play {
+    margin-left: 0.15rem;
+  }
+}
+
+.time {
+  font-size: clamp(1.8rem, 4vw, 2.25rem);
+  font-weight: $font-weight-light;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  min-width: 7ch;
+}
+
+.copy {
+  margin-left: auto;
+}
+
+.share {
+  flex: 1 0 100%;
+}
+
+.head {
+  margin-bottom: 0.45rem;
+  padding: 0 0.9rem;
+  color: $text-muted;
+  font-size: 0.75rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (max-width: $screen-sm-max) {
+  .copy {
+    margin-left: 0;
+  }
+}

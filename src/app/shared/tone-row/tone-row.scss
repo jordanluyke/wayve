@@ -1,0 +1,131 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  padding: 0.85rem 0.9rem;
+  background: $surface-color;
+  border: 1px solid $border-color;
+  border-radius: var(--radius);
+}
+
+.tone-row.temp {
+  opacity: 0.55;
+
+  &:hover,
+  &:focus-within {
+    opacity: 1;
+  }
+}
+
+.remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-muted;
+
+  @media (min-width: $screen-lg-min) {
+    @include sr-only;
+  }
+}
+
+.control {
+  display: flex;
+  min-width: 0;
+
+  .form-control {
+    min-width: 0;
+    border-right: 0;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  select,
+  .addon {
+    height: 2.75rem;
+  }
+
+  select {
+    flex: 0 0 auto;
+    max-width: 6.2rem;
+    padding: 0 0.45rem 0 0.6rem;
+    border: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: $primary-color;
+    color: var(--ready-ink);
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  .addon {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    border: 1px solid $border-color;
+    border-left: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: $surface-raised;
+    color: $text-muted;
+  }
+}
+
+.pan {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.range {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.85rem;
+
+  span {
+    position: absolute;
+    top: 0;
+    font-size: 0.7rem;
+    color: $text-muted;
+    user-select: none;
+
+    &:last-of-type {
+      right: 0;
+    }
+  }
+
+  input {
+    width: 100%;
+    margin: 0;
+    accent-color: $primary-color;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.pan-value {
+  width: 4.6rem;
+  flex: none;
+}

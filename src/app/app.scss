@@ -1,0 +1,22 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.app {
+  min-height: 100%;
+  background-color: $background-color;
+  background-image: radial-gradient(
+    ellipse 55% 28% at 50% 0%,
+    rgba(255, 212, 90, 0.08),
+    transparent 70%
+  );
+}
+
+.main-content {
+  width: min($container-width, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: var(--space-6) 0 var(--space-8);
+}

@@ -1,0 +1,56 @@
+@use 'variables' as *;
+
+.header {
+  border-bottom: 1px solid $border-color;
+  background: $surface-color;
+}
+
+.header-inner {
+  width: min($container-width, calc(100% - 2rem));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.85rem 0;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.15rem;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.02em;
+
+  i {
+    color: $primary-color;
+  }
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  color: $text-muted;
+  font-size: 0.9rem;
+  font-weight: $font-weight-semibold;
+
+  &:hover {
+    color: $font-color;
+    background: $surface-raised;
+  }
+}
+
+@media (max-width: $screen-xs-max) {
+  .nav-link span {
+    display: none;
+  }
+}

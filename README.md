@@ -39,6 +39,7 @@ https://wayve.jordanluyke.com/?entries=[{"frequency":528},{"frequency":531}]&sta
 ## Playback
 
 - The audio context is created and resumed in the play gesture, including the `webkitAudioContext` fallback.
+- iOS treats Web Audio as a ringer sound, so the silent switch mutes it. Play asks for a media playback session first, which stays audible with the ringer off.
 - Each tone fades in and out so it does not click.
 - Full volume peaks below full scale, and a compressor on the master output keeps stacked tones from hard-clipping.
 - The elapsed clock follows the audio context, so it pauses when the device suspends playback.

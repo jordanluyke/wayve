@@ -34,6 +34,26 @@ interface LiveVoice {
 
 type AudioContextCtor = new () => AudioContext;
 
+interface AudioSession {
+  type: string;
+}
+
+function audioSession(): AudioSession | null {
+  const nav = globalThis.navigator as (Navigator & { audioSession?: AudioSession }) | undefined;
+  return nav?.audioSession ?? null;
+}
+
+/** iOS keeps Web Audio on the ringer channel until the page asks for media playback. */
+function usePlaybackSession(): void {
+  const session = audioSession();
+  if (!session || session.type === 'playback') return;
+  try {
+    session.type = 'playback';
+  } catch {
+    // A missing or rejected session must not block the play gesture.
+  }
+}
+
 function audioContextCtor(): AudioContextCtor | null {
   const scope = globalThis as typeof globalThis & { webkitAudioContext?: AudioContextCtor };
   if (typeof scope.AudioContext === 'function') return scope.AudioContext;
@@ -66,6 +86,7 @@ export class WebAudioEngine implements AudioEngine {
   }
 
   ensureContext(): void {
+    usePlaybackSession();
     if (this.context && this.context.state !== 'closed') return;
     const Ctor = audioContextCtor();
     if (!Ctor) throw new Error('AudioContext is not supported');

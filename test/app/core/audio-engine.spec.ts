@@ -163,6 +163,42 @@ describe('WebAudioEngine', () => {
     expect(engine.supported()).toBe(true);
   });
 
+  it('asks iOS for a playback session before the context exists', () => {
+    const session = { type: 'auto' };
+    const nav = globalThis.navigator as Navigator & { audioSession?: { type: string } };
+    const previous = nav.audioSession;
+    nav.audioSession = session;
+    try {
+      new WebAudioEngine().ensureContext();
+      expect(session.type).toBe('playback');
+      expect(FakeContext.latest).not.toBeNull();
+    } finally {
+      if (previous) nav.audioSession = previous;
+      else delete nav.audioSession;
+    }
+  });
+
+  it('still starts audio when the playback session cannot be set', () => {
+    const session = {
+      get type(): string {
+        return 'auto';
+      },
+      set type(_value: string) {
+        throw new Error('rejected');
+      },
+    };
+    const nav = globalThis.navigator as Navigator & { audioSession?: { type: string } };
+    const previous = nav.audioSession;
+    nav.audioSession = session;
+    try {
+      expect(() => new WebAudioEngine().ensureContext()).not.toThrow();
+      expect(FakeContext.latest).not.toBeNull();
+    } finally {
+      if (previous) nav.audioSession = previous;
+      else delete nav.audioSession;
+    }
+  });
+
   it('routes a tone through gain, pan, and the compressor', () => {
     const { osc } = engineWithTone('1');
     const gain = osc.connections[0] as FakeGain;

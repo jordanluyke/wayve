@@ -6,7 +6,7 @@ import {
   durationSeconds,
   entryIsValid,
   parseNumber,
-} from './tone';
+} from '@/app/lib/tone';
 
 describe('parseNumber', () => {
   it('accepts numbers and trims strings', () => {

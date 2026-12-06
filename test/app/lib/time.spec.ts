@@ -1,4 +1,4 @@
-import { formatElapsed, timeUnitSeconds } from './time';
+import { formatElapsed, timeUnitSeconds } from '@/app/lib/time';
 
 describe('time units', () => {
   it('converts the units shown in the editor', () => {

@@ -6,6 +6,7 @@ You are an expert in TypeScript, Angular, and accessible web audio. You write fu
 npm run dev # ng serve
 npm test # unit tests
 npm run build # dist/wayve/browser, including public/CNAME
+npm run deploy # push that build to the existing gh-pages branch
 ```
 
 There is no backend. A shared link is the page URL plus an `entries` query parameter.
@@ -16,10 +17,13 @@ There is no backend. A shared link is the page URL plus an `entries` query param
 src/app/pages/    routed pages, lazy-loaded
 src/app/shared/   presentational components
 src/app/core/     singleton services
-src/app/lib/      pure helpers, with a spec beside each module
+src/app/lib/      pure helpers
 src/styles.scss   global styles, buttons, and form controls
 public/           static files, including CNAME
+test/             unit tests, mirroring src/
 ```
+
+`src/app/lib/math.ts` is tested by `test/app/lib/math.spec.ts`.
 
 `@/` maps to `src/`.
 

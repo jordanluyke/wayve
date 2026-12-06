@@ -17,6 +17,7 @@
     "dev": "ng serve",
     "start": "ng serve",
     "build": "ng build",
+    "deploy": "bin/deploy",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "format": "prettier --write .",

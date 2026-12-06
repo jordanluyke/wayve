@@ -1,6 +1,6 @@
 import { planVoice } from '@/app/lib/schedule';
 import { createToneEntry } from '@/app/lib/tone';
-import { WebAudioEngine } from './audio-engine';
+import { WebAudioEngine } from '@/app/core/audio-engine';
 
 class FakeParam {
   events: string[] = [];

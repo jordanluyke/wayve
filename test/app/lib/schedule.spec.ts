@@ -1,4 +1,4 @@
-import { createToneEntry } from './tone';
+import { createToneEntry } from '@/app/lib/tone';
 import {
   alignPlan,
   envelopeEvents,
@@ -6,7 +6,7 @@ import {
   releaseEvents,
   voiceGain,
   VOICE_HEADROOM,
-} from './schedule';
+} from '@/app/lib/schedule';
 
 const now = 10;
 

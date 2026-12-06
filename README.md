@@ -20,6 +20,12 @@ npm run build
 
 The production build is written to `dist/wayve/browser`. `public/CNAME` is copied there for GitHub Pages (`wayve.jordanluyke.com`).
 
+```bash
+npm run deploy
+```
+
+Deploy builds that folder and pushes it to the existing `gh-pages` branch. It does not switch your current branch.
+
 ## Shared links
 
 A link can preload tones. `start=true` used to begin playback immediately. Browsers now block audio until you interact with the page, so that link loads the tones and waits for play.

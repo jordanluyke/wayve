@@ -1,4 +1,4 @@
-import { clamp } from './math';
+import { clamp } from '@/app/lib/math';
 
 describe('clamp', () => {
   it('keeps a value inside the range', () => {

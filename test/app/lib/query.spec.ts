@@ -1,5 +1,5 @@
-import { createToneEntry } from './tone';
-import { parseToneLink, toneShareUrl } from './query';
+import { createToneEntry } from '@/app/lib/tone';
+import { parseToneLink, toneShareUrl } from '@/app/lib/query';
 
 const README_LINK = '?entries=[{"frequency":528},{"frequency":531}]&start=true';
 

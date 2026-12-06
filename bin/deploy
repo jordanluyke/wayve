@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+if [[ $(git rev-parse --abbrev-ref HEAD) == gh-pages ]]; then
+  echo "Deploy from a source branch, not gh-pages." >&2
+  exit 1
+fi
+
+npm run build
+
+site="$root/dist/wayve/browser"
+if [[ ! -f "$site/index.html" || ! -f "$site/CNAME" ]]; then
+  echo "Build did not produce dist/wayve/browser with index.html and CNAME." >&2
+  exit 1
+fi
+
+publish=$(mktemp -d)
+deploy_branch=
+cleanup() {
+  if [[ -d ${publish:-} ]]; then
+    git worktree remove --force "$publish" >/dev/null 2>&1 || true
+    rm -rf "$publish"
+  fi
+  if [[ -n ${deploy_branch:-} ]]; then
+    git branch -D "$deploy_branch" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+
+if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+  git fetch origin gh-pages:refs/remotes/origin/gh-pages
+  git worktree add --detach "$publish" origin/gh-pages
+else
+  deploy_branch="gh-pages-deploy-$$"
+  git worktree add --detach "$publish" HEAD
+  git -C "$publish" checkout --orphan "$deploy_branch"
+fi
+
+find "$publish" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+tar -C "$site" -cf - . | tar -C "$publish" -xf -
+
+git -C "$publish" add -A
+if git -C "$publish" diff --cached --quiet; then
+  echo "gh-pages already matches this build."
+  exit 0
+fi
+
+git -C "$publish" commit -m "Publish site"
+git -C "$publish" push origin HEAD:gh-pages
+echo "Published to gh-pages."

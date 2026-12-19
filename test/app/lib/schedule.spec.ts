@@ -2,8 +2,11 @@ import { createToneEntry } from '@/app/lib/tone';
 import {
   alignPlan,
   envelopeEvents,
+  playbackShift,
   planVoice,
   releaseEvents,
+  SCHEDULE_LOOKAHEAD,
+  shiftPlan,
   voiceGain,
   VOICE_HEADROOM,
 } from '@/app/lib/schedule';
@@ -120,5 +123,31 @@ describe('alignPlan', () => {
   it('leaves a future plan alone', () => {
     const plan = planVoice(now, 48000, createToneEntry({ frequency: '440', delayAmount: '1' }))!;
     expect(alignPlan(plan, now)).toBe(plan);
+  });
+});
+
+describe('playbackShift', () => {
+  it('moves the earliest tone past the lookahead and keeps later gaps', () => {
+    const immediate = planVoice(now, 48000, createToneEntry({ frequency: '440' }))!;
+    const delayed = planVoice(
+      now,
+      48000,
+      createToneEntry({ frequency: '531', delayAmount: '250', delayUnit: 'ms' }),
+    )!;
+    const shift = playbackShift(now, [immediate, delayed]);
+    expect(shift).toBeCloseTo(SCHEDULE_LOOKAHEAD);
+    const shiftedImmediate = shiftPlan(immediate, shift);
+    const shiftedDelayed = shiftPlan(delayed, shift);
+    expect(shiftedImmediate.startAt).toBeCloseTo(now + SCHEDULE_LOOKAHEAD);
+    expect(shiftedDelayed.startAt - shiftedImmediate.startAt).toBeCloseTo(0.25);
+  });
+
+  it('does not delay a tone that already starts after the lookahead', () => {
+    const plan = planVoice(
+      now,
+      48000,
+      createToneEntry({ frequency: '440', delayAmount: '1', durationAmount: '1' }),
+    )!;
+    expect(playbackShift(now, [plan])).toBe(0);
   });
 });

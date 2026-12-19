@@ -1,6 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { parseToneLink } from '@/app/lib/query';
-import { planVoice } from '@/app/lib/schedule';
+import { planVoice, playbackShift, shiftPlan } from '@/app/lib/schedule';
 import {
   canPlayEntries,
   createToneEntry,
@@ -157,16 +157,23 @@ export class ToneSession {
     const now = this.audio.currentTime;
     this.startedAt = now;
     this.elapsedState.set(0);
-    for (const entry of committed) {
-      const plan = planVoice(now, this.audio.sampleRate, entry);
-      if (!plan) {
-        this.ended.add(entry.id);
+    const planned = committed.map((entry) => ({
+      entry,
+      plan: planVoice(now, this.audio.sampleRate, entry),
+    }));
+    const shift = playbackShift(
+      now,
+      planned.flatMap((item) => (item.plan ? [item.plan] : [])),
+    );
+    for (const item of planned) {
+      if (!item.plan) {
+        this.ended.add(item.entry.id);
         continue;
       }
       try {
-        this.audio.startVoice(entry.id, plan);
+        this.audio.startVoice(item.entry.id, shiftPlan(item.plan, shift));
       } catch {
-        this.ended.add(entry.id);
+        this.ended.add(item.entry.id);
       }
     }
     this.playingState.set(true);

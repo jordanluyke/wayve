@@ -73,6 +73,7 @@ Sass. Global classes are `.btn`, `.btn-ready`, `.btn-ghost`, `.form-control`, `.
 - `start=true` loads the tones and waits for play
 - On iOS, set `navigator.audioSession.type` to `playback` and start a one-sample silent buffer in that same gesture
 - Schedule tones on the audio clock. Elapsed time reads `currentTime`
+- Start playback with a short lookahead, and shift every tone by the same offset so a clock jump at context start cannot drop a short tone or pull tones apart
 - If a schedule would land in the past, shift the whole plan forward
 - Envelopes stay above zero gain. Volume `0` and pan `0` are real values
 - Full volume is quadratic gain times `VOICE_HEADROOM` (`0.25`). The master compressor does the rest

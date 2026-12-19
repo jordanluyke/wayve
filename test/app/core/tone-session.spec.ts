@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { VoiceSchedule } from '@/app/lib/schedule';
+import { SCHEDULE_LOOKAHEAD, type VoiceSchedule } from '@/app/lib/schedule';
 import type { AudioEngine } from '@/app/core/audio-engine';
 import { AUDIO_ENGINE } from '@/app/core/audio-engine';
 import { ToneSession } from '@/app/core/tone-session';
@@ -10,6 +10,7 @@ class FakeAudio implements AudioEngine {
   currentTime = 4;
   sampleRate = 48000;
   started: string[] = [];
+  plans: VoiceSchedule[] = [];
   stopCalls = 0;
   calls: string[] = [];
   onVoiceEnded: ((id: string) => void) | null = null;
@@ -27,8 +28,9 @@ class FakeAudio implements AudioEngine {
     return Promise.resolve();
   }
 
-  startVoice(id: string, _plan: VoiceSchedule): void {
+  startVoice(id: string, plan: VoiceSchedule): void {
     this.started.push(id);
+    this.plans.push(plan);
   }
 
   stopAll(): void {
@@ -76,6 +78,16 @@ describe('ToneSession', () => {
         .map((entry) => entry.frequency),
     ).toEqual(['880']);
     expect(session.entries().some((entry) => entry.temp)).toBe(true);
+  });
+
+  it('schedules playback after a lookahead so a starting clock cannot skip the tone', async () => {
+    commit('440');
+    const second = session.entries().find((entry) => entry.temp)!;
+    session.update(second.id, { frequency: '531', delayAmount: '250', delayUnit: 'ms' });
+    await session.play();
+    expect(audio.plans).toHaveLength(2);
+    expect(audio.plans[0].startAt).toBeCloseTo(audio.currentTime + SCHEDULE_LOOKAHEAD);
+    expect(audio.plans[1].startAt - audio.plans[0].startAt).toBeCloseTo(0.25);
   });
 
   it('creates and resumes the audio context before awaiting playback', async () => {

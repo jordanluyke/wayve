@@ -10,6 +10,12 @@ import {
 
 export const ATTACK_SECONDS = 0.015;
 export const RELEASE_SECONDS = 0.03;
+/**
+ * AudioContext.currentTime can jump forward by a render quantum or more when
+ * the context first starts. Scheduling a tone at "now" then lands in the past,
+ * which drops short tones and skews tones that should start together.
+ */
+export const SCHEDULE_LOOKAHEAD = 0.05;
 /** Exponential ramps cannot start or end at exactly zero. */
 export const MIN_GAIN = 0.0001;
 /**
@@ -75,9 +81,8 @@ export function planVoice(now: number, sampleRate: number, entry: ToneEntry): Vo
   };
 }
 
-/** Scheduling a moment in the past throws, so slide the whole plan forward. */
-export function alignPlan(plan: VoiceSchedule, now: number): VoiceSchedule {
-  const shift = Math.max(0, now - plan.startAt);
+/** Move every timestamp by the same offset so delays stay aligned. */
+export function shiftPlan(plan: VoiceSchedule, shift: number): VoiceSchedule {
   if (shift === 0) return plan;
   return {
     ...plan,
@@ -86,6 +91,26 @@ export function alignPlan(plan: VoiceSchedule, now: number): VoiceSchedule {
     releaseAt: plan.releaseAt == null ? null : plan.releaseAt + shift,
     stopAt: plan.stopAt == null ? null : plan.stopAt + shift,
   };
+}
+
+/** Scheduling a moment in the past throws, so slide the whole plan forward. */
+export function alignPlan(plan: VoiceSchedule, now: number): VoiceSchedule {
+  return shiftPlan(plan, Math.max(0, now - plan.startAt));
+}
+
+/**
+ * One offset for the whole playback so the earliest tone starts after the
+ * audio clock has had time to catch up, without changing gaps between tones.
+ */
+export function playbackShift(
+  now: number,
+  plans: readonly VoiceSchedule[],
+  lookahead = SCHEDULE_LOOKAHEAD,
+): number {
+  let earliest = Infinity;
+  for (const plan of plans) earliest = Math.min(earliest, plan.startAt);
+  if (!Number.isFinite(earliest)) return 0;
+  return Math.max(0, now + lookahead - earliest);
 }
 
 export function envelopeEvents(plan: VoiceSchedule): GainEvent[] {
